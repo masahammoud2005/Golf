@@ -155,15 +155,19 @@ const arrowDirection = new THREE.Vector3()
 scene.add(trajectoryLine)
 
 // ===================== ANIMATION LOOP =====================
+const currentWindVector = new THREE.Vector3();
 
 function animate() {
 
   requestAnimationFrame(animate)
-
+  const wX = params.windX !== undefined ? params.windX : (params.wind || 0);
+  const wZ = params.windZ !== undefined ? params.windZ : 0;
+  currentWindVector.set(wX, 0, wZ);
+  
   updatePhysics(
     golfBall,
     velocity,
-    params.wind,
+    currentWindVector,
     params.spin,
     bunkers
   )

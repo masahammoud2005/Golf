@@ -18,7 +18,7 @@ gui.add(params, 'angle', 0, 90)
 
 gui.add(params, 'wind', -20, 20)
 
-gui.add(params, 'spin', -50, 50)
+gui.add(params, 'spin', 0, 8000)
 
 gui.add(params, 'direction', 0, 360)
 

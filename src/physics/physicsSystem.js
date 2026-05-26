@@ -1,107 +1,39 @@
-import * as THREE from 'three'
-import { gameState } from '../game/state'
+    import * as THREE from 'three'
+    import { gameState } from '../game/state'
+    import { PHYS_CONSTANTS } from './constants'
+    import { calculateAerodynamicForces } from './aeroForces'
+    import { handleGroundInteraction } from './groundInteractions'
 
-const gravity = -0.0098
+    const clock = new THREE.Clock();
 
-function updatePhysics(
-  golfBall,
-  velocity,
-  wind,
-  spin,
-  bunkers,
-) {
+    function updatePhysics(golfBall, velocity, windVector, backspin, bunkers) {
+    let dt = clock.getDelta();
+    if (dt > 0.05) dt = 0.05;
 
-  velocity.y += gravity
-  velocity.x += wind * 0.0001
-  velocity.z += spin * 0.00005
+    if (golfBall.position.y > PHYS_CONSTANTS.GROUND_Y || velocity.y > 0) {
+        
+        const { dragForce, liftForce } = calculateAerodynamicForces(velocity, windVector, backspin);
 
-  golfBall.position.add(velocity)
+        const totalAcceleration = new THREE.Vector3(0, -PHYS_CONSTANTS.g, 0);
+        totalAcceleration.addScaledVector(dragForce, 1 / PHYS_CONSTANTS.BALL_MASS);
+        totalAcceleration.addScaledVector(liftForce, 1 / PHYS_CONSTANTS.BALL_MASS);
 
-  const limit = 49
-  const GROUND_Y = 0.2
-  const EPSILON = 0.01
+        velocity.addScaledVector(totalAcceleration, dt);
+        golfBall.position.addScaledVector(velocity, dt);
 
-  if (
-    golfBall.position.x > limit ||
-    golfBall.position.x < -limit
-  ) {
-
-    velocity.x = 0
-
-    golfBall.position.x =
-      THREE.MathUtils.clamp(
-        golfBall.position.x,
-        -limit,
-        limit
-      )
-  }
-
-  if (
-    golfBall.position.z > limit ||
-    golfBall.position.z < -limit
-  ) {
-
-    velocity.z = 0
-
-    golfBall.position.z =
-      THREE.MathUtils.clamp(
-        golfBall.position.z,
-        -limit,
-        limit
-      )
-  }
-
-  let inBunker = false
-
-  bunkers.forEach((bunker) => {
-
-    const distance =
-      golfBall.position.distanceTo(
-        bunker.position
-      )
-
-    if (distance < 1.8) {
-
-      inBunker = true
-    }
-  })
-
-  if (golfBall.position.y <= GROUND_Y + EPSILON && velocity.y < 0) {
-
-    golfBall.position.y = GROUND_Y
-
-    velocity.y *= inBunker
-      ? -0.2
-      : -0.6
-    if (inBunker) {
-
-      velocity.x *= 0.92
-      velocity.z *= 0.92
-
-    } else {
-
-      velocity.x *= 0.99
-      velocity.z *= 0.99
+    } 
+    else {
+        handleGroundInteraction(golfBall, velocity, bunkers, dt, gameState);
     }
 
-    if (Math.abs(velocity.y) < 0.03) {
-      velocity.y = 0
+    if (Math.abs(golfBall.position.x) > PHYS_CONSTANTS.LIMIT) {
+        velocity.x = 0;
+        golfBall.position.x = THREE.MathUtils.clamp(golfBall.position.x, -PHYS_CONSTANTS.LIMIT, PHYS_CONSTANTS.LIMIT);
     }
-  }
+    if (Math.abs(golfBall.position.z) > PHYS_CONSTANTS.LIMIT) {
+        velocity.z = 0;
+        golfBall.position.z = THREE.MathUtils.clamp(golfBall.position.z, -PHYS_CONSTANTS.LIMIT, PHYS_CONSTANTS.LIMIT);
+    }
+    }
 
-  if (velocity.length() < 0.001) {
-    velocity.set(0, 0, 0)
-    gameState.isMoving = false
-  }
-
-  const isMoving =
-    Math.abs(velocity.x) > 0.001 ||
-    Math.abs(velocity.y) > 0.001 ||
-    Math.abs(velocity.z) > 0.001
-
-  if (!isMoving && golfBall.position.y === GROUND_Y) {
-    velocity.set(0, 0, 0)
-  }
-}
-
-export default updatePhysics
+    export default updatePhysics;

@@ -1,5 +1,8 @@
 import * as THREE from 'three'
 import { gameState } from '../game/state'
+import { PHYS_CONSTANTS, BALL_AREA } from '../physics/constants'
+
+const Cd = 0.25;
 
 function updateTrajectory(
   line,
@@ -17,37 +20,75 @@ function updateTrajectory(
   const launchAngle =
     params.angle * Math.PI / 180
 
-  let velocityX =
-    Math.cos(direction)
-    * Math.cos(launchAngle)
-    * params.power * 0.02
+  const v0 =
+    params.power * 0.65
 
-  let velocityY =
-    Math.sin(launchAngle)
-    * params.power * 0.02
+  const horizontalVelocity =
+    v0 * Math.cos(launchAngle)
 
-  let velocityZ =
-    Math.sin(direction)
-    * Math.cos(launchAngle)
-    * params.power * 0.02
+  let vSim = new THREE.Vector3(
+    Math.cos(direction) * horizontalVelocity,
+    v0 * Math.sin(launchAngle),
+    Math.sin(direction) * horizontalVelocity
+  )
 
-  let x = golfBall.position.x
-  let y = golfBall.position.y
-  let z = golfBall.position.z
+  let pSim =
+    new THREE.Vector3().copy(golfBall.position)
+
+  const windVector =
+    new THREE.Vector3(params.windX || params.wind || 0, 0, params.windZ || 0);
+
+  const backspin =
+    params.spin || 0;
+
+  const Cl = 
+    Math.min(0.35, (backspin * 0.0001));
+
+  const dt = 0.05;
 
   for (let i = 0; i < 60; i++) {
 
     points.push(
-      new THREE.Vector3(x, y, z)
+      new THREE.Vector3().copy(pSim)
     )
 
-    velocityY += -0.0098
+    const relativeVel = new THREE.Vector3().copy(vSim).sub(windVector);
 
-    x += velocityX
-    y += velocityY
-    z += velocityZ
+    const relSpeed = relativeVel.length();
 
-    if (y <= 0.2) break
+    const dragForce = new THREE.Vector3();
+
+    const liftForce = new THREE.Vector3();
+
+    if (relSpeed > 0) {
+      // قوة السحب
+      const dragMagnitude = 0.5 * Cd * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
+      dragForce.copy(relativeVel).normalize().multiplyScalar(-dragMagnitude);
+
+      // قوة الرفع (Magnus Effect)
+      const liftMagnitude = 0.5 * Cl * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
+
+      const headingHorizontal = new THREE.Vector3(relativeVel.x, 0, relativeVel.z).normalize();
+
+      liftForce.set(-headingHorizontal.z, 0, headingHorizontal.x).cross(relativeVel).normalize().multiplyScalar(liftMagnitude);
+
+      if (liftForce.y < 0) liftForce.y *= -1;
+    }
+    const totalAcc = new THREE.Vector3(0, -PHYS_CONSTANTS.g, 0);
+
+    totalAcc.addScaledVector(dragForce, 1 / PHYS_CONSTANTS.BALL_MASS);
+    totalAcc.addScaledVector(liftForce, 1 / PHYS_CONSTANTS.BALL_MASS);
+
+    
+    vSim.addScaledVector(totalAcc, dt);
+    pSim.addScaledVector(vSim, dt);
+
+    if (pSim.y <= PHYS_CONSTANTS.GROUND_Y) {
+      pSim.y = PHYS_CONSTANTS.GROUND_Y;
+      points.push(new THREE.Vector3().copy(pSim));
+      break;
+    }
+  
   }
 
   line.geometry.setFromPoints(points)

@@ -2,9 +2,7 @@ import * as THREE from 'three'
 import { playHitSound } from './soundSystem'
 import { addStroke } from './gameSystem'
 
-import {
-  gameState
-} from '../game/state'
+import { gameState } from '../game/state'
 
 const velocity = new THREE.Vector3()
 
@@ -23,20 +21,21 @@ function shoot(params) {
   const launchAngle =
     params.angle * Math.PI / 180
 
-  const horizontalPower =
-    Math.cos(launchAngle)
-    * params.power * 0.02
+  const v0 = params.power * 0.65
 
-  const verticalPower =
-    Math.sin(launchAngle)
-    * params.power * 0.02
+  const horizontalVelocity = v0 * Math.cos(launchAngle);
+
 
   velocity.set(
-    Math.cos(angle) * horizontalPower,
-    verticalPower,
-    Math.sin(angle) * horizontalPower
+    Math.cos(angle) * horizontalVelocity,
+    v0 * Math.sin(launchAngle),
+    Math.sin(angle) * horizontalVelocity
   )
 
+  if (velocity.y < 0) {
+    velocity.y = Math.abs(velocity.y);
+  } 
+  
   playHitSound()
   addStroke()
 }
