@@ -30,6 +30,7 @@ import hole from './objects/hole'
 import arrowHelper from './objects/directionArrow'
 import { flagGroup, flag } from './objects/flag'
 import createBirds from './objects/birds'
+import Bat from './objects/bat'
 
 import updatePhysics from './physics/physicsSystem'
 import updateArrow from './systems/arrowSystem'
@@ -66,6 +67,8 @@ addFlowers(scene)
 const { trees, bunkers } = addEnvironment(scene)
 const { water, waterTexture } = createWater(scene)
 const birds = createBirds(scene)
+const batInstance = new Bat()
+scene.add(batInstance.mesh)
 
 // ===================== GAME ACTIONS =====================
 
@@ -219,6 +222,16 @@ function animate() {
       bird.position.x = -80
     }
   })
+
+
+  // === UPDATE BAT POSITION & ANGLE ===
+if (batInstance && batInstance.mesh) {
+  batInstance.mesh.position.copy(golfBall.position)
+  
+  batInstance.mesh.rotation.y = -params.direction * Math.PI / 180
+
+  batInstance.mesh.visible = trajectoryLine.visible
+}
 
   updatePowerBar(params.power)
   updateWindIndicator(params.wind)

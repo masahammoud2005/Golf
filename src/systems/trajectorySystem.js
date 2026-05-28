@@ -1,97 +1,77 @@
-import * as THREE from 'three'
-import { gameState } from '../game/state'
-import { PHYS_CONSTANTS, BALL_AREA } from '../physics/constants'
+import * as THREE from 'three';
+import { gameState } from '../game/state';
+import { PHYS_CONSTANTS, BALL_AREA } from '../physics/constants';
 
-const Cd = 0.25;
+const Cd = 0.25; 
+const BALL_MASS = 0.0459; 
+const BAT_MASS = 0.5; 
+const COR = 0.8; 
+const DT = 0.05; // Time step for simulation
 
-function updateTrajectory(
-  line,
-  params,
-  golfBall
-) {
+function updateTrajectory(line, params, golfBall, massRatio = BALL_MASS / BAT_MASS) {
+  if (gameState.locked || gameState.isMoving) {
+    return;
+  }
 
-  if (gameState.locked) return
+  line.visible = true;
+  const points = [];
 
-  const points = []
+  const direction = params.direction * (Math.PI / 180);
+  const launchAngle = params.angle * (Math.PI / 180);
+  const v0 = params.power * ((1 + COR) / (1 + massRatio));
 
-  const direction =
-    params.direction * Math.PI / 180
-
-  const launchAngle =
-    params.angle * Math.PI / 180
-
-  const v0 =
-    params.power * 0.65
-
-  const horizontalVelocity =
-    v0 * Math.cos(launchAngle)
+  const horizontalVelocity = v0 * Math.cos(launchAngle);
 
   let vSim = new THREE.Vector3(
     Math.cos(direction) * horizontalVelocity,
     v0 * Math.sin(launchAngle),
     Math.sin(direction) * horizontalVelocity
-  )
+  );
+  let pSim = new THREE.Vector3().copy(golfBall.position);
 
-  let pSim =
-    new THREE.Vector3().copy(golfBall.position)
-
-  const windVector =
-    new THREE.Vector3(params.windX || params.wind || 0, 0, params.windZ || 0);
-
-  const backspin =
-    params.spin || 0;
-
-  const Cl = 
-    Math.min(0.35, (backspin * 0.0001));
-
-  const dt = 0.05;
+  const windVector = new THREE.Vector3(params.windX || params.wind || 0, 0, params.windZ || 0);
+  const backspin = params.spin || 0;
+  const Cl = Math.min(0.35, (backspin * 0.0001));
 
   for (let i = 0; i < 60; i++) {
 
-    points.push(
-      new THREE.Vector3().copy(pSim)
-    )
+    points.push(new THREE.Vector3().copy(pSim));
 
+    // 2. Calculate Forces
     const relativeVel = new THREE.Vector3().copy(vSim).sub(windVector);
-
     const relSpeed = relativeVel.length();
+    
+    const dragForce = new THREE.Vector3(0, 0, 0);
+    const liftForce = new THREE.Vector3(0, 0, 0);
 
-    const dragForce = new THREE.Vector3();
-
-    const liftForce = new THREE.Vector3();
-
-    if (relSpeed > 0) {
-      // قوة السحب
+    if (relSpeed > 0.1) {
       const dragMagnitude = 0.5 * Cd * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
       dragForce.copy(relativeVel).normalize().multiplyScalar(-dragMagnitude);
 
-      // قوة الرفع (Magnus Effect)
       const liftMagnitude = 0.5 * Cl * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
-
       const headingHorizontal = new THREE.Vector3(relativeVel.x, 0, relativeVel.z).normalize();
-
-      liftForce.set(-headingHorizontal.z, 0, headingHorizontal.x).cross(relativeVel).normalize().multiplyScalar(liftMagnitude);
-
+      liftForce.set(-headingHorizontal.z, 0, headingHorizontal.x)
+               .cross(relativeVel)
+               .normalize()
+               .multiplyScalar(liftMagnitude);
       if (liftForce.y < 0) liftForce.y *= -1;
     }
-    const totalAcc = new THREE.Vector3(0, -PHYS_CONSTANTS.g, 0);
 
+    const totalAcc = new THREE.Vector3(0, -PHYS_CONSTANTS.g, 0);
     totalAcc.addScaledVector(dragForce, 1 / PHYS_CONSTANTS.BALL_MASS);
     totalAcc.addScaledVector(liftForce, 1 / PHYS_CONSTANTS.BALL_MASS);
 
-    
-    vSim.addScaledVector(totalAcc, dt);
-    pSim.addScaledVector(vSim, dt);
-
+    vSim.addScaledVector(totalAcc, DT);
+    pSim.addScaledVector(vSim, DT);
     if (pSim.y <= PHYS_CONSTANTS.GROUND_Y) {
       pSim.y = PHYS_CONSTANTS.GROUND_Y;
       points.push(new THREE.Vector3().copy(pSim));
       break;
     }
-  
   }
 
-  line.geometry.setFromPoints(points)
+  line.geometry.setFromPoints(points);
+  line.geometry.attributes.position.needsUpdate = true;
+  line.geometry.setDrawRange(0, points.length);
 }
-
-export default updateTrajectory
+export default updateTrajectory;
