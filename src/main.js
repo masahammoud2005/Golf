@@ -192,6 +192,7 @@ function animate() {
   trajectoryLine.computeLineDistances()
 
   trajectoryLine.visible = velocity.length() < 0.01
+  arrowHelper.visible = velocity.length() < 0.01
 
   waterTexture.offset.x += 0.001
   waterTexture.offset.y += 0.0005
@@ -231,6 +232,7 @@ if (batInstance && batInstance.mesh) {
   batInstance.mesh.rotation.y = -params.direction * Math.PI / 180
 
   batInstance.mesh.visible = trajectoryLine.visible
+  arrowHelper.visible = trajectoryLine.visible
 }
 
   updatePowerBar(params.power)
