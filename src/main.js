@@ -86,6 +86,10 @@ params.reset = () => {
 let charging = false
 let powerDirection = 1
 
+const keys = { w: false, a: false, s: false, d: false };
+window.addEventListener('keydown', (e) => keys[e.key.toLowerCase()] = true);
+window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
+
 window.addEventListener('keydown', (event) => {
 
   const key = event.key
@@ -159,10 +163,19 @@ scene.add(trajectoryLine)
 
 // ===================== ANIMATION LOOP =====================
 const currentWindVector = new THREE.Vector3();
+const clock = new THREE.Clock();
 
 function animate() {
-
   requestAnimationFrame(animate)
+
+  const deltaTime = clock.getDelta();
+  const moveSpeed = 10 * deltaTime;
+
+  if (keys.w) controls.target.z -= moveSpeed;
+  if (keys.s) controls.target.z += moveSpeed;
+  if (keys.a) controls.target.x -= moveSpeed;
+  if (keys.d) controls.target.x += moveSpeed;
+
   const wX = params.windX !== undefined ? params.windX : (params.wind || 0);
   const wZ = params.windZ !== undefined ? params.windZ : 0;
   currentWindVector.set(wX, 0, wZ);
@@ -182,7 +195,9 @@ function animate() {
   updateArrow(arrowHelper, golfBall, params)
   updateCamera(camera, cameraOffset, golfBall)
 
-  controls.target.copy(golfBall.position)
+if (velocity.length() < 0.01 && !keys.w && !keys.s && !keys.a && !keys.d) {
+    controls.target.copy(golfBall.position);
+}
   controls.update()
 
   checkHole(golfBall, hole, velocity)
