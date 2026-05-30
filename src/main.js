@@ -90,6 +90,10 @@ const keys = {
   a: false,
   s: false,
   d: false,
+  arrowleft: false,
+  arrowright: false,
+  arrowup: false,
+  arrowdown: false
 };
 let freeCamera = false;
 
@@ -233,6 +237,28 @@ function animate() {
     controls.target.addScaledVector(right, moveSpeed);
   }
 
+  const rotationSpeed = 60 * deltaTime;
+
+  if (keys.arrowleft) {
+    params.direction -= rotationSpeed;
+  }
+
+  if (keys.arrowright) {
+    params.direction += rotationSpeed;
+  }
+  params.direction = (params.direction + 360) % 360; // to keep it btw 0 and 360
+  const angleSpeed = 30 * deltaTime;
+
+  if (keys.arrowup) {
+    params.angle += angleSpeed;
+  }
+
+  if (keys.arrowdown) {
+    params.angle -= angleSpeed;
+  }
+
+  params.angle = Math.max(0, Math.min(90, params.angle));
+
   const wX = params.windX !== undefined ? params.windX : (params.wind || 0);
   const wZ = params.windZ !== undefined ? params.windZ : 0;
   currentWindVector.set(wX, 0, wZ);
@@ -254,9 +280,6 @@ function animate() {
     updateCamera(camera, cameraOffset, golfBall);
   }
 
-// if (velocity.length() < 0.01 && !keys.w && !keys.s && !keys.a && !keys.d) {
-//     controls.target.copy(golfBall.position);
-// }
   controls.update()
 
   checkHole(golfBall, hole, velocity)
