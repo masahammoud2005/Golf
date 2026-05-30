@@ -158,6 +158,7 @@ window.addEventListener('keydown', (e) => {
   // Space
   if (e.code === 'Space') {
     charging = true;
+    updateTrajectory(trajectoryLine, params, golfBall);
   }
 });
 
