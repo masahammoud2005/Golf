@@ -6,9 +6,16 @@ function addStroke() {
 
   strokes++
 
-updateStrokeCounter(strokes)
+  updateStrokeCounter(strokes)
+}
+
+function resetStrokes() {
+
+  strokes = 0
+  updateStrokeCounter(strokes)
 }
 
 export {
-  addStroke
+  addStroke,
+  resetStrokes
 }

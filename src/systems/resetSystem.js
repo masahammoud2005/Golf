@@ -5,6 +5,7 @@ import {
   resetWinState
 } from './holeSystem'
 import { gameState } from '../game/state'
+import {resetStrokes} from './gameSystem';
 
 function resetGame(
   golfBall,
@@ -35,6 +36,7 @@ function resetGame(
     5,
     10
   )
+  resetStrokes()
 
   hideWinMessage()
   resetWinState()
