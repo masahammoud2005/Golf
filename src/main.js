@@ -34,7 +34,7 @@ import Bat from './objects/bat'
 
 import updatePhysics from './physics/physicsSystem'
 import updateArrow from './systems/arrowSystem'
-import updateCamera from './systems/cameraSystem'
+import { updateCamera, updateCameraMovement } from './systems/cameraSystem'
 import { checkHole } from './systems/holeSystem'
 import resetGame from './systems/resetSystem'
 import { velocity, shoot } from './systems/launchSystem'
@@ -45,6 +45,8 @@ import checkWaterCollision from './systems/waterSystem'
 import updateTrajectory from './systems/trajectorySystem'
 import cameraShake from './systems/cameraShake'
 import { initAudio } from './systems/soundSystem'
+import { keys, initializeInput } from './systems/inputSystem';
+import updateAim from './systems/aimSystem'
 
 import updatePowerBar from './ui/powerBar'
 import updateWindIndicator from './ui/windIndicator'
@@ -64,62 +66,8 @@ scene.add(
 createBoundaries(scene)
 addFlowers(scene)
 
-const { trees, bunkers } = addEnvironment(scene)
-const { water, waterTexture } = createWater(scene)
-const birds = createBirds(scene)
-const batInstance = new Bat()
-scene.add(batInstance.mesh)
+function setTimeOfDay(key) {
 
-// ===================== GAME ACTIONS =====================
-
-params.shoot = () => {
-  shoot(params)
-  cameraShake(camera)
-}
-
-params.reset = () => {
-  resetGame(golfBall, velocity, camera)
-}
-
-// ===================== INPUT =====================
-
-let charging = false
-let powerDirection = 1
-const keys = {
-  w: false,
-  a: false,
-  s: false,
-  d: false,
-  arrowleft: false,
-  arrowright: false,
-  arrowup: false,
-  arrowdown: false
-};
-let freeCamera = false;
-
-window.addEventListener('keyup', (e) => {
-  const key = e.key.toLowerCase();
-
-  if (keys.hasOwnProperty(key)) {
-    keys[key] = false;
-  }
-});
-window.addEventListener('keydown', (e) => {
-
-  const key = e.key.toLowerCase();
-
-  // WASD state
-  if (keys.hasOwnProperty(key)) {
-    keys[key] = true;
-  }
-
-  // free Camera
-   if (e.key.toLowerCase() === 'c') {
-    freeCamera = !freeCamera;
-    console.log('Free camera:', freeCamera);
-  }
-
-  // Time of day
   switch (key) {
 
     case '1':
@@ -154,28 +102,26 @@ window.addEventListener('keydown', (e) => {
       birds.forEach(b => b.visible = false);
       break;
   }
+}
 
-  // Space
-  if (e.code === 'Space') {
-    charging = true;
-    updateTrajectory(trajectoryLine, params, golfBall);
-  }
-});
+const { trees, bunkers } = addEnvironment(scene)
+const { water, waterTexture } = createWater(scene)
+const birds = createBirds(scene)
+const batInstance = new Bat()
+scene.add(batInstance.mesh)
 
-window.addEventListener('keyup', (e) => {
+// ===================== GAME ACTIONS =====================
 
-  const key = e.key.toLowerCase();
+params.shoot = () => {
+  shoot(params)
+  cameraShake(camera)
+}
 
-  if (keys.hasOwnProperty(key)) {
-    keys[key] = false;
-  }
+params.reset = () => {
+  resetGame(golfBall, velocity, camera)
+}
 
-  if (e.code === 'Space') {
-    charging = false;
-    shoot(params);
-    cameraShake(camera);
-  }
-});
+let powerDirection = 1;
 
 // ===================== CAMERA / TRAJECTORY =====================
 
@@ -197,6 +143,7 @@ const trajectoryLine =
 const arrowDirection = new THREE.Vector3()
 
 scene.add(trajectoryLine)
+const input = initializeInput( params, shoot, cameraShake, camera, setTimeOfDay, trajectoryLine, golfBall );
 
 // ===================== ANIMATION LOOP =====================
 const currentWindVector = new THREE.Vector3();
@@ -205,61 +152,20 @@ const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate)
   const deltaTime = clock.getDelta();
-  const moveSpeed = 10 * deltaTime;
 
-  const forward = new THREE.Vector3();
-  camera.getWorldDirection(forward);
+  updateCameraMovement(
+    deltaTime,
+    camera,
+    controls,
+    keys
+  );
 
-  // keep movement parallel to ground
-  forward.y = 0;
-  forward.normalize();
-
-  const right = new THREE.Vector3();
-  right.crossVectors(forward, new THREE.Vector3(0, 1, 0));
-  right.normalize();
-
-  if (keys.w) {
-    camera.position.addScaledVector(forward, moveSpeed);
-    controls.target.addScaledVector(forward, moveSpeed);
-  }
-
-  if (keys.s) {
-    camera.position.addScaledVector(forward, -moveSpeed);
-    controls.target.addScaledVector(forward, -moveSpeed);
-  }
-
-  if (keys.a) {
-    camera.position.addScaledVector(right, -moveSpeed);
-    controls.target.addScaledVector(right, -moveSpeed);
-  }
-
-  if (keys.d) {
-    camera.position.addScaledVector(right, moveSpeed);
-    controls.target.addScaledVector(right, moveSpeed);
-  }
-
-  const rotationSpeed = 60 * deltaTime;
-
-  if (keys.arrowleft) {
-    params.direction -= rotationSpeed;
-  }
-
-  if (keys.arrowright) {
-    params.direction += rotationSpeed;
-  }
-  params.direction = (params.direction + 360) % 360; // to keep it btw 0 and 360
-  const angleSpeed = 30 * deltaTime;
-
-  if (keys.arrowup) {
-    params.angle += angleSpeed;
-  }
-
-  if (keys.arrowdown) {
-    params.angle -= angleSpeed;
-  }
-
-  params.angle = Math.max(0, Math.min(90, params.angle));
-
+  updateAim(
+    deltaTime,
+    params,
+    keys
+  );
+  
   const wX = params.windX !== undefined ? params.windX : (params.wind || 0);
   const wZ = params.windZ !== undefined ? params.windZ : 0;
   currentWindVector.set(wX, 0, wZ);
@@ -277,7 +183,7 @@ function animate() {
   checkWaterCollision(golfBall, water, velocity, scene)
 
   updateArrow(arrowHelper, golfBall, params)
-  if (!freeCamera) {
+  if (!input.isFreeCamera()) {
     updateCamera(camera, cameraOffset, golfBall);
   }
 
@@ -295,7 +201,7 @@ function animate() {
   waterTexture.offset.x += 0.001
   waterTexture.offset.y += 0.0005
 
-  if (charging) {
+  if (input.isCharging()) {
 
     params.power += powerDirection * 1
 
