@@ -39,8 +39,8 @@ import { checkHole } from './systems/holeSystem'
 import resetGame from './systems/resetSystem'
 import { velocity, shoot } from './systems/launchSystem'
 import updateFlag from './systems/flagSystem'
-import checkTreeCollision from './systems/collisionSystem'
-import checkBoundaryCollision from './systems/boundaryCollision'
+import {checkTreeCollision, checkBoundaryCollision} from './systems/collisionSystem'
+// import checkBoundaryCollision from './systems/boundaryCollision'
 import checkWaterCollision from './systems/waterSystem'
 import updateTrajectory from './systems/trajectorySystem'
 import cameraShake from './systems/cameraShake'
@@ -165,7 +165,7 @@ function animate() {
     params,
     keys
   );
-  
+
   const wX = params.windX !== undefined ? params.windX : (params.wind || 0);
   const wZ = params.windZ !== undefined ? params.windZ : 0;
   currentWindVector.set(wX, 0, wZ);
