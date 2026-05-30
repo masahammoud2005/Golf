@@ -4,6 +4,7 @@ import {
   showLoseMessage,
   hideLoseMessage
 } from '../ui/loseMessage'
+import { resetStrokes } from './gameSystem'
 
 let hasLost = false
 
@@ -63,6 +64,7 @@ const withinZ =
       hasLost = false
 
     }, 3000)
+    resetStrokes();
   }
 }
 
