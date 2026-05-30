@@ -6,7 +6,7 @@ const poleGeometry =
   new THREE.CylinderGeometry(
     0.03,
     0.03,
-    2,
+    4,
     16
   )
 
@@ -32,7 +32,7 @@ const flagGeometry =
 
 flagGeometry.translate(
   0.3,
-  0,
+  1,
   0
 )
 
