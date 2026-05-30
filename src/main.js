@@ -85,60 +85,92 @@ params.reset = () => {
 
 let charging = false
 let powerDirection = 1
+const keys = {
+  w: false,
+  a: false,
+  s: false,
+  d: false,
+};
+let freeCamera = false;
 
-const keys = { w: false, a: false, s: false, d: false };
-window.addEventListener('keydown', (e) => keys[e.key.toLowerCase()] = true);
-window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
+window.addEventListener('keyup', (e) => {
+  const key = e.key.toLowerCase();
 
-window.addEventListener('keydown', (event) => {
+  if (keys.hasOwnProperty(key)) {
+    keys[key] = false;
+  }
+});
+window.addEventListener('keydown', (e) => {
 
-  const key = event.key
+  const key = e.key.toLowerCase();
 
-  if (key === '1') {
-    sunLight.position.set(-20, 15, 10)
-    scene.background = morningTexture
-    sunLight.intensity = 0.8
-    ambientLight.intensity = 0.4
-    birds.forEach(b => b.visible = true)
+  // WASD state
+  if (keys.hasOwnProperty(key)) {
+    keys[key] = true;
   }
 
-  if (key === '2') {
-    sunLight.position.set(0, 30, 0)
-    scene.background = noonTexture
-    sunLight.intensity = 1.2
-    ambientLight.intensity = 0.6
-    birds.forEach(b => b.visible = true)
+  // free Camera
+   if (e.key.toLowerCase() === 'c') {
+    freeCamera = !freeCamera;
+    console.log('Free camera:', freeCamera);
   }
 
-  if (key === '3') {
-    sunLight.position.set(20, 10, -10)
-    scene.background = sunsetTexture
-    sunLight.intensity = 0.5
-    ambientLight.intensity = 0.3
-    birds.forEach(b => b.visible = true)
+  // Time of day
+  switch (key) {
+
+    case '1':
+      sunLight.position.set(-20, 15, 10);
+      scene.background = morningTexture;
+      sunLight.intensity = 0.8;
+      ambientLight.intensity = 0.4;
+      birds.forEach(b => b.visible = true);
+      break;
+
+    case '2':
+      sunLight.position.set(0, 30, 0);
+      scene.background = noonTexture;
+      sunLight.intensity = 1.2;
+      ambientLight.intensity = 0.6;
+      birds.forEach(b => b.visible = true);
+      break;
+
+    case '3':
+      sunLight.position.set(20, 10, -10);
+      scene.background = sunsetTexture;
+      sunLight.intensity = 0.5;
+      ambientLight.intensity = 0.3;
+      birds.forEach(b => b.visible = true);
+      break;
+
+    case '4':
+      sunLight.position.set(0, 5, 0);
+      scene.background = nightTexture;
+      sunLight.intensity = 0.15;
+      ambientLight.intensity = 0.1;
+      birds.forEach(b => b.visible = false);
+      break;
   }
 
-  if (key === '4') {
-    sunLight.position.set(0, 5, 0)
-    scene.background = nightTexture
-    sunLight.intensity = 0.15
-    ambientLight.intensity = 0.1
-    birds.forEach(b => b.visible = false)
+  // Space
+  if (e.code === 'Space') {
+    charging = true;
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+
+  const key = e.key.toLowerCase();
+
+  if (keys.hasOwnProperty(key)) {
+    keys[key] = false;
   }
 
-  if (event.code === 'Space') {
-    charging = true
+  if (e.code === 'Space') {
+    charging = false;
+    shoot(params);
+    cameraShake(camera);
   }
-})
-
-window.addEventListener('keyup', (event) => {
-
-  if (event.code === 'Space') {
-    charging = false
-    shoot(params)
-    cameraShake(camera)
-  }
-})
+});
 
 // ===================== CAMERA / TRAJECTORY =====================
 
@@ -167,14 +199,39 @@ const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate)
-
   const deltaTime = clock.getDelta();
   const moveSpeed = 10 * deltaTime;
 
-  if (keys.w) controls.target.z -= moveSpeed;
-  if (keys.s) controls.target.z += moveSpeed;
-  if (keys.a) controls.target.x -= moveSpeed;
-  if (keys.d) controls.target.x += moveSpeed;
+  const forward = new THREE.Vector3();
+  camera.getWorldDirection(forward);
+
+  // keep movement parallel to ground
+  forward.y = 0;
+  forward.normalize();
+
+  const right = new THREE.Vector3();
+  right.crossVectors(forward, new THREE.Vector3(0, 1, 0));
+  right.normalize();
+
+  if (keys.w) {
+    camera.position.addScaledVector(forward, moveSpeed);
+    controls.target.addScaledVector(forward, moveSpeed);
+  }
+
+  if (keys.s) {
+    camera.position.addScaledVector(forward, -moveSpeed);
+    controls.target.addScaledVector(forward, -moveSpeed);
+  }
+
+  if (keys.a) {
+    camera.position.addScaledVector(right, -moveSpeed);
+    controls.target.addScaledVector(right, -moveSpeed);
+  }
+
+  if (keys.d) {
+    camera.position.addScaledVector(right, moveSpeed);
+    controls.target.addScaledVector(right, moveSpeed);
+  }
 
   const wX = params.windX !== undefined ? params.windX : (params.wind || 0);
   const wZ = params.windZ !== undefined ? params.windZ : 0;
@@ -193,11 +250,13 @@ function animate() {
   checkWaterCollision(golfBall, water, velocity, scene)
 
   updateArrow(arrowHelper, golfBall, params)
-  updateCamera(camera, cameraOffset, golfBall)
+  if (!freeCamera) {
+    updateCamera(camera, cameraOffset, golfBall);
+  }
 
-if (velocity.length() < 0.01 && !keys.w && !keys.s && !keys.a && !keys.d) {
-    controls.target.copy(golfBall.position);
-}
+// if (velocity.length() < 0.01 && !keys.w && !keys.s && !keys.a && !keys.d) {
+//     controls.target.copy(golfBall.position);
+// }
   controls.update()
 
   checkHole(golfBall, hole, velocity)
@@ -214,7 +273,7 @@ if (velocity.length() < 0.01 && !keys.w && !keys.s && !keys.a && !keys.d) {
 
   if (charging) {
 
-    params.power += powerDirection * 1.5
+    params.power += powerDirection * 1
 
     if (params.power >= 100) powerDirection = -1
     if (params.power <= 1) powerDirection = 1
