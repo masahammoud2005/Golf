@@ -6,6 +6,7 @@ import {
   gameState
 } from '../game/state'
 import { playHoleSound } from "../systems/soundSystem";
+import { resetStrokes } from './gameSystem';
 
 let holeAnimation = null
 
@@ -59,6 +60,7 @@ function animateBallInHole(golfBall) {
 function resetWinState() {
 
   gameState.won = false
+  resetStrokes()
 
   clearInterval(holeAnimation)
 
