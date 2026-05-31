@@ -8,7 +8,7 @@ function createTree(x, z) {
     new THREE.CylinderGeometry(
       0.12,
       0.18,
-      1.2,
+      3,
       12
     )
 
@@ -31,36 +31,36 @@ function createTree(x, z) {
 
   const layer1 = new THREE.Mesh(
     new THREE.ConeGeometry(
-      0.9,
-      1.2,
+      1.4,
+      1.5,
       16
     ),
     leavesMaterial
   )
 
-  layer1.position.y = 1.4
+  layer1.position.y = 2.4
 
   const layer2 = new THREE.Mesh(
     new THREE.ConeGeometry(
-      0.7,
-      1,
+      1.2,
+      1.3,
       16
     ),
     leavesMaterial
   )
 
-  layer2.position.y = 2
+  layer2.position.y = 3
 
   const layer3 = new THREE.Mesh(
     new THREE.ConeGeometry(
-      0.5,
-      0.8,
+      1,
+      1.1,
       16
     ),
     leavesMaterial
   )
 
-  layer3.position.y = 2.5
+  layer3.position.y = 3.5
 
   trunk.castShadow = true
   trunk.receiveShadow = true
