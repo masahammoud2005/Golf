@@ -201,7 +201,7 @@ function animate() {
 
   if (input.isCharging()) {
 
-    params.power += powerDirection * deltaTime * 10
+    params.power += powerDirection * deltaTime * 5
 
     if (params.power >= 100) powerDirection = -1
     if (params.power <= 1) powerDirection = 1
@@ -209,7 +209,7 @@ function animate() {
 
   if (input.isDecreasing()) {
 
-    params.power -= powerDirection * deltaTime * 10
+    params.power -= powerDirection * deltaTime * 5
 
     if (params.power >= 100) powerDirection = -1
     if (params.power <= 1) powerDirection = 1
