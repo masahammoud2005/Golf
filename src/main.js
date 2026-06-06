@@ -141,7 +141,7 @@ const trajectoryLine =
 const arrowDirection = new THREE.Vector3()
 
 scene.add(trajectoryLine)
-const input = initializeInput( params, shoot, cameraShake, camera, setTimeOfDay, trajectoryLine, golfBall );
+const input = initializeInput( params, shoot, cameraShake, camera, setTimeOfDay );
 
 // ===================== ANIMATION LOOP =====================
 const currentWindVector = new THREE.Vector3();
@@ -201,7 +201,15 @@ function animate() {
 
   if (input.isCharging()) {
 
-    params.power += powerDirection * 1
+    params.power += powerDirection * deltaTime * 10
+
+    if (params.power >= 100) powerDirection = -1
+    if (params.power <= 1) powerDirection = 1
+  }
+
+  if (input.isDecreasing()) {
+
+    params.power -= powerDirection * deltaTime * 10
 
     if (params.power >= 100) powerDirection = -1
     if (params.power <= 1) powerDirection = 1
