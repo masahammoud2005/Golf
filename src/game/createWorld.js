@@ -8,6 +8,7 @@ import golfBall from '../objects/golfBall'
 import hole from '../objects/hole'
 import arrowHelper from '../objects/directionArrow'
 import { flagGroup, flag } from '../objects/flag'
+import createBirds from '../objects/birds'
 
 export function createWorld(scene) {
   scene.add(
@@ -23,6 +24,7 @@ export function createWorld(scene) {
 
   const { trees, bunkers } = addEnvironment(scene)
   const { water, waterTexture } = createWater(scene)
+  const birds = createBirds(scene)
 
   return {
     golfBall,
@@ -32,6 +34,7 @@ export function createWorld(scene) {
     flag,
     trees,
     bunkers,
+    birds,
     water,
     waterTexture,
   }

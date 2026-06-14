@@ -1,12 +1,21 @@
 import { createWorld } from './createWorld'
 import { createSystems } from './createSystems'
 import { createInput } from './createInput'
+import { setupDaySystem } from '../systems/daySystem'
 
 export function initGame(deps) {
 
   const world = createWorld(deps.scene)
-  
-  const { input, keys } = createInput(deps)
+  const day = setupDaySystem({
+    scene: deps.scene,
+    birds: world.birds || [],
+    sunLight: deps.sunLight,
+    ambientLight: deps.ambientLight,
+    textures: deps.textures,
+  })
+
+  const { input, keys } = createInput({ ...deps, setDay: day.setDay })
+
   const systems = createSystems({
     ...deps,
     ...world,
