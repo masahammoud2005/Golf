@@ -1,14 +1,18 @@
 import * as THREE from 'three';
 import { gameState } from '../game/state';
+import { BALL_TYPES } from '../config/ballTypes';
 import { PHYS_CONSTANTS, BALL_AREA } from '../physics/constants';
 
-const Cd = 0.25; 
-const BALL_MASS = 0.0459; 
-const BAT_MASS = 0.5; 
-const COR = 0.8; 
+const Cd = 0.25;
+const BAT_MASS = 0.5;
 const DT = 0.05; // Time step for simulation
 
-function updateTrajectory(line, params, golfBall, massRatio = BALL_MASS / BAT_MASS) {
+function updateTrajectory(line, params, golfBall) {
+  const ballData = BALL_TYPES[params.ballType];
+  const massRatio = ballData.mass / BAT_MASS;
+  const COR = ballData.cor;
+  const BALL_MASS = ballData.mass;
+
   if (gameState.locked || gameState.isMoving) {
     return;
   }
@@ -18,7 +22,9 @@ function updateTrajectory(line, params, golfBall, massRatio = BALL_MASS / BAT_MA
 
   const direction = params.direction * (Math.PI / 180);
   const launchAngle = params.angle * (Math.PI / 180);
-  const v0 = params.power * ((1 + COR) / (1 + massRatio));
+  const v0 =
+    params.power *
+    ((1 + ballData.cor) / (1 + massRatio));
 
   const horizontalVelocity = v0 * Math.cos(launchAngle);
 
@@ -40,7 +46,7 @@ function updateTrajectory(line, params, golfBall, massRatio = BALL_MASS / BAT_MA
     // 2. Calculate Forces
     const relativeVel = new THREE.Vector3().copy(vSim).sub(windVector);
     const relSpeed = relativeVel.length();
-    
+
     const dragForce = new THREE.Vector3(0, 0, 0);
     const liftForce = new THREE.Vector3(0, 0, 0);
 
@@ -51,15 +57,15 @@ function updateTrajectory(line, params, golfBall, massRatio = BALL_MASS / BAT_MA
       const liftMagnitude = 0.5 * Cl * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
       const headingHorizontal = new THREE.Vector3(relativeVel.x, 0, relativeVel.z).normalize();
       liftForce.set(-headingHorizontal.z, 0, headingHorizontal.x)
-               .cross(relativeVel)
-               .normalize()
-               .multiplyScalar(liftMagnitude);
+        .cross(relativeVel)
+        .normalize()
+        .multiplyScalar(liftMagnitude);
       if (liftForce.y < 0) liftForce.y *= -1;
     }
 
     const totalAcc = new THREE.Vector3(0, -PHYS_CONSTANTS.g, 0);
-    totalAcc.addScaledVector(dragForce, 1 / PHYS_CONSTANTS.BALL_MASS);
-    totalAcc.addScaledVector(liftForce, 1 / PHYS_CONSTANTS.BALL_MASS);
+    totalAcc.addScaledVector(dragForce, 1 / BALL_MASS);
+    totalAcc.addScaledVector(liftForce, 1 / BALL_MASS);
 
     vSim.addScaledVector(totalAcc, DT);
     pSim.addScaledVector(vSim, DT);

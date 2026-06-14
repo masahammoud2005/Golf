@@ -8,7 +8,7 @@ const params = {
   wind: 0,
   spin: 0,
   direction: 0,
-  ballMass: 1,
+  ballType: 'normal',
   shoot: () => { },
   reset: () => { }
 }
@@ -23,7 +23,16 @@ gui.add(params, 'spin', 0, 8000)
 
 gui.add(params, 'direction', 0, 360).listen()
 
-gui.add(params, 'ballMass', 0.2, 5).step(0.1)
+gui.add(
+  params,
+  'ballType',
+  [
+    'normal',
+    'light',
+    'heavy',
+    'bouncy'
+  ]
+)
 
 gui.add(params, 'shoot')
 

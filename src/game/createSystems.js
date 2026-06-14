@@ -15,6 +15,7 @@ import { updatePower } from '../systems/powerSystem'
 import { updateBat } from '../systems/batSystem'
 import updatePowerBar from '../ui/powerBar'
 import updateWindIndicator from '../ui/windIndicator'
+import { BALL_TYPES } from '../config/ballTypes'
 
 export function createSystems(deps) {
 
@@ -37,10 +38,17 @@ export function createSystems(deps) {
     flag,
   } = deps
 
+
+
   const cameraOffset = new THREE.Vector3()
   const powerState = { direction: 1 }
 
   function update(deltaTime, input) {
+
+    const ballData =
+      BALL_TYPES[
+      params.ballType
+      ]
 
     updateCameraMovement(deltaTime, camera, controls, keys)
 
@@ -62,7 +70,7 @@ export function createSystems(deps) {
       wind,
       params.spin,
       bunkers,
-      params.ballMass
+      ballData.mass
     )
 
     checkTreeCollision(golfBall, velocity, trees)
