@@ -51,7 +51,7 @@ const game = initGame({
 })
 
 params.shoot = () => {
-  shoot(params)
+  shoot(params, params.ballMass)
   cameraShake(camera)
 }
 

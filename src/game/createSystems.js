@@ -13,7 +13,6 @@ import updateAim from '../systems/aimSystem'
 import updateBirds from '../systems/birdsSystem'
 import { updatePower } from '../systems/powerSystem'
 import { updateBat } from '../systems/batSystem'
-
 import updatePowerBar from '../ui/powerBar'
 import updateWindIndicator from '../ui/windIndicator'
 
@@ -62,7 +61,8 @@ export function createSystems(deps) {
       velocity,
       wind,
       params.spin,
-      bunkers
+      bunkers,
+      params.ballMass
     )
 
     checkTreeCollision(golfBall, velocity, trees)
