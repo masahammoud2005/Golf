@@ -1,0 +1,113 @@
+Golf/
+├── .git
+├── .gitignore
+├── dist
+│   ├── assets
+│   │   ├── index-CyLE4-C7.js
+│   │   └── index-Db33hWuI.css
+│   ├── index.html
+│   ├── sounds
+│   │   ├── hit.mp3
+│   │   └── hole.mp3
+│   └── textures
+│       ├── fence.jpg
+│       ├── flower.png
+│       ├── golf_ball.jpg
+│       ├── grass.jpg
+│       ├── sky_morning.jpg
+│       ├── sky_night.jpg
+│       ├── sky_noon.jpg
+│       ├── sky_sunset.jpg
+│       └── water.jpg
+├── gen_tree_filtered.py
+├── index.html
+├── node_modules
+├── package-lock.json
+├── package.json
+├── project_tree_filtered.txt
+├── public
+│   ├── sounds
+│   │   ├── hit.mp3
+│   │   └── hole.mp3
+│   └── textures
+│       ├── fence.jpg
+│       ├── flower.png
+│       ├── golf_ball.jpg
+│       ├── grass.jpg
+│       ├── sky_morning.jpg
+│       ├── sky_night.jpg
+│       ├── sky_noon.jpg
+│       ├── sky_sunset.jpg
+│       └── water.jpg
+└── src
+    ├── config
+    │   ├── gameConfig.js
+    │   ├── graphicsConfig.js
+    │   └── physicsConfig.js
+    ├── controls
+    │   └── gui.js
+    ├── core
+    │   ├── camera.js
+    │   ├── controls.js
+    │   ├── lights.js
+    │   ├── renderer.js
+    │   └── scene.js
+    ├── effects
+    │   └── waterSplash.js
+    ├── game
+    │   ├── createInput.js
+    │   ├── createSystems.js
+    │   ├── createWorld.js
+    │   ├── initGame.js
+    │   └── state.js
+    ├── main.js
+    ├── objects
+    │   ├── bat.js
+    │   ├── birds.js
+    │   ├── directionArrow.js
+    │   ├── flag.js
+    │   ├── flower.js
+    │   ├── golfBall.js
+    │   ├── ground.js
+    │   ├── hole.js
+    │   └── tree.js
+    ├── physics
+    │   ├── aeroForces.js
+    │   ├── constants.js
+    │   ├── groundInteractions.js
+    │   └── physicsSystem.js
+    ├── styles
+    │   └── style.css
+    ├── systems
+    │   ├── aimSystem.js
+    │   ├── arrowSystem.js
+    │   ├── batSystem.js
+    │   ├── birdsSystem.js
+    │   ├── cameraSystem.js
+    │   ├── collisionSystem.js
+    │   ├── daySystem.js
+    │   ├── flagSystem.js
+    │   ├── gameSystem.js
+    │   ├── holeSystem.js
+    │   ├── inputSystem.js
+    │   ├── launchSystem.js
+    │   ├── powerSystem.js
+    │   ├── resetSystem.js
+    │   ├── soundSystem.js
+    │   ├── trajectorySystem.js
+    │   └── waterSystem.js
+    ├── ui
+    │   ├── loseMessage.js
+    │   ├── powerBar.js
+    │   ├── strokeCounter.js
+    │   ├── winMessage.js
+    │   └── windIndicator.js
+    ├── utils
+    │   └── resize.js
+    └── world
+        ├── boundaries.js
+        ├── bunkers.js
+        ├── environment.js
+        ├── flowers.js
+        ├── trees.js
+        └── water.js

@@ -20,8 +20,10 @@ function initializeInput(
   shoot,
   cameraShake,
   camera,
-  setTimeOfDay,
+  setTimeOfDay = () => {},
 ) {
+  let shootFn = typeof shoot === 'function' ? shoot : () => {}
+  let cameraShakeFn = typeof cameraShake === 'function' ? cameraShake : () => {}
 
   window.addEventListener('keydown', (e) => {
 
@@ -38,12 +40,14 @@ function initializeInput(
     }
     
     if (['1', '2', '3', '4'].includes(key)) {
-      setTimeOfDay(key);
+      if (typeof setTimeOfDay === 'function') {
+        setTimeOfDay(key);
+      }
     }
     
     if (e.code === 'Space') {
-      shoot(params);
-      cameraShake(camera);
+      shootFn(params);
+      cameraShakeFn(camera);
     }
   });
       
@@ -59,8 +63,8 @@ function initializeInput(
 
     if (e.code === 'Space') {
       charging = false;
-      shoot(params);
-      cameraShake(camera);
+      shootFn(params);
+      cameraShakeFn(camera);
     }
   });
 

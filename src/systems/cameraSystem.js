@@ -1,5 +1,6 @@
 import { gameState } from "../game/state"
 import * as THREE from 'three'
+import { GRAPHICS_CONFIG } from '../config/graphicsConfig'
 
 export function updateCamera(
   camera,
@@ -10,17 +11,24 @@ export function updateCamera(
   if (gameState.locked) return
 
   cameraOffset.set(
-    golfBall.position.x + 8,
-    golfBall.position.y + 5,
-    golfBall.position.z + 8
+    golfBall.position.x +
+    GRAPHICS_CONFIG.CAMERA_FOLLOW.OFFSET_X,
+
+    golfBall.position.y +
+    GRAPHICS_CONFIG.CAMERA_FOLLOW.OFFSET_Y,
+
+    golfBall.position.z +
+    GRAPHICS_CONFIG.CAMERA_FOLLOW.OFFSET_Z
   )
 
   camera.position.lerp(
     cameraOffset,
-    0.05
+    GRAPHICS_CONFIG.CAMERA_FOLLOW.LERP_FACTOR
   )
 
 }
+const WORLD_UP =
+  new THREE.Vector3(0, 1, 0)
 
 export function updateCameraMovement(
   deltaTime,
@@ -28,7 +36,10 @@ export function updateCameraMovement(
   controls,
   keys
 ) {
-  const moveSpeed = 10 * deltaTime;
+
+  const moveSpeed =
+    GRAPHICS_CONFIG.CAMERA_MOVEMENT.SPEED
+    * deltaTime
 
   const forward = new THREE.Vector3();
   camera.getWorldDirection(forward);
@@ -39,8 +50,8 @@ export function updateCameraMovement(
   const right = new THREE.Vector3();
   right.crossVectors(
     forward,
-    new THREE.Vector3(0, 1, 0)
-  );
+    WORLD_UP
+  )
 
   right.normalize();
 
@@ -91,8 +102,8 @@ export function updateCameraMovement(
 
 export function cameraShake(
   camera,
-  intensity = 0.15,
-  duration = 200
+  intensity = GRAPHICS_CONFIG.CAMERA_SHAKE.INTENSITY,
+  duration = GRAPHICS_CONFIG.CAMERA_SHAKE.DURATION
 ) {
 
   const startX = camera.position.x

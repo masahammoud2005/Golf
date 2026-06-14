@@ -1,12 +1,5 @@
-const gameState = {
-
+export const gameState = {
   locked: false,
-
   isMoving: false,
-
-  won: false
-}
-
-export {
-  gameState
+  won: false,
 }

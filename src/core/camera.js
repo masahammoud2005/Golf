@@ -1,12 +1,17 @@
 import * as THREE from 'three'
+import { GRAPHICS_CONFIG } from '../config/graphicsConfig'
 
 const camera = new THREE.PerspectiveCamera(
-  75,
+  GRAPHICS_CONFIG.CAMERA.FOV,
   window.innerWidth / window.innerHeight,
-  0.1,
-  1000
+  GRAPHICS_CONFIG.CAMERA.NEAR,
+  GRAPHICS_CONFIG.CAMERA.FAR
 )
 
-camera.position.set(0, 5, 10)
+camera.position.set(
+  GRAPHICS_CONFIG.CAMERA.START_X,
+  GRAPHICS_CONFIG.CAMERA.START_Y,
+  GRAPHICS_CONFIG.CAMERA.START_Z
+)
 
 export default camera

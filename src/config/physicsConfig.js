@@ -1,0 +1,21 @@
+export const PHYSICS_CONFIG = {
+  GRAVITY: 9.81,
+
+  AIR_DENSITY: 1.225,
+
+  BALL_MASS: 0.04593,
+
+  BALL_RADIUS: 0.021335,
+
+  GROUND_Y: 0.2,
+
+  WORLD_LIMIT: 250,
+
+  DRAG_COEFFICIENT: 0.25,
+
+  COR: 0.8,
+
+  BAT_MASS: 0.5,
+
+  FIXED_DT: 0.05,
+}
