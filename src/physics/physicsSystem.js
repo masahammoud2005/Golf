@@ -4,6 +4,7 @@ import { PHYS_CONSTANTS } from './constants'
 import { calculateAerodynamicForces } from './aeroForces'
 import { handleGroundInteraction } from './groundInteractions'
 import { getTerrain } from '../game/terrain/terrainSystem'
+import { checkOutOfBounds } from '../systems/outOfBoundsSystem'
 
 const clock = new THREE.Clock();
 
@@ -34,14 +35,32 @@ function updatePhysics(
         handleGroundInteraction(golfBall, velocity, bunkers, dt, gameState);
     }
 
-    if (Math.abs(golfBall.position.x) > PHYS_CONSTANTS.LIMIT) {
-        velocity.x = 0;
-        golfBall.position.x = THREE.MathUtils.clamp(golfBall.position.x, -PHYS_CONSTANTS.LIMIT, PHYS_CONSTANTS.LIMIT);
-    }
-    if (Math.abs(golfBall.position.z) > PHYS_CONSTANTS.LIMIT) {
-        velocity.z = 0;
-        golfBall.position.z = THREE.MathUtils.clamp(golfBall.position.z, -PHYS_CONSTANTS.LIMIT, PHYS_CONSTANTS.LIMIT);
-    }
+        // If ball has crossed the world limit while high enough, it's out (loss).
+        const isOut = checkOutOfBounds(
+            golfBall,
+            velocity
+        )
+
+        if (isOut) {
+
+            velocity.set(0, 0, 0)
+
+            gameState.isMoving = false
+
+            console.log('OUT OF BOUNDS')
+
+            return
+        }
+
+        // Otherwise, bounce off world walls when hitting the limits.
+        if (Math.abs(golfBall.position.x) > PHYS_CONSTANTS.LIMIT) {
+            velocity.x *= -0.7;
+            golfBall.position.x = THREE.MathUtils.clamp(golfBall.position.x, -PHYS_CONSTANTS.LIMIT, PHYS_CONSTANTS.LIMIT);
+        }
+        if (Math.abs(golfBall.position.z) > PHYS_CONSTANTS.LIMIT) {
+            velocity.z *= -0.7;
+            golfBall.position.z = THREE.MathUtils.clamp(golfBall.position.z, -PHYS_CONSTANTS.LIMIT, PHYS_CONSTANTS.LIMIT);
+        }
 }
 
 export default updatePhysics;

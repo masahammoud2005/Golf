@@ -7,6 +7,7 @@ export const GRAPHICS_CONFIG = {
     START_X: 0,
     START_Y: 5,
     START_Z: 10,
+    MIN_HEIGHT: 1,
   },
 
   CAMERA_FOLLOW: {

@@ -1,6 +1,7 @@
 import { gameState } from "../game/state"
 import * as THREE from 'three'
 import { GRAPHICS_CONFIG } from '../config/graphicsConfig'
+import { PHYS_CONSTANTS } from '../physics/constants'
 
 export function updateCamera(
   camera,
@@ -20,6 +21,10 @@ export function updateCamera(
     golfBall.position.z +
     GRAPHICS_CONFIG.CAMERA_FOLLOW.OFFSET_Z
   )
+
+  // prevent camera target going below ground
+  const minCameraY = PHYS_CONSTANTS.GROUND_Y + GRAPHICS_CONFIG.CAMERA.MIN_HEIGHT
+  if (cameraOffset.y < minCameraY) cameraOffset.y = minCameraY
 
   camera.position.lerp(
     cameraOffset,
@@ -98,6 +103,11 @@ export function updateCameraMovement(
       moveSpeed
     );
   }
+
+  // clamp camera and target above ground
+  const minY = PHYS_CONSTANTS.GROUND_Y + GRAPHICS_CONFIG.CAMERA.MIN_HEIGHT
+  if (camera.position.y < minY) camera.position.y = minY
+  if (controls.target.y < minY) controls.target.y = minY
 }
 
 export function cameraShake(
