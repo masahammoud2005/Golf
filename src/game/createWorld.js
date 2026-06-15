@@ -9,6 +9,7 @@ import hole from '../objects/hole'
 import arrowHelper from '../objects/directionArrow'
 import { flagGroup, flag } from '../objects/flag'
 import createBirds from '../objects/birds'
+import { getTerrain } from '../game/terrain/terrainSystem'
 
 export function createWorld(scene) {
   scene.add(
@@ -20,11 +21,20 @@ export function createWorld(scene) {
   )
 
   createBoundaries(scene)
-  addFlowers(scene)
+  const flowers = addFlowers(scene)
 
-  const { trees, bunkers } = addEnvironment(scene)
+  const { trees, bunkers, palms } = addEnvironment(scene)
   const { water, waterTexture } = createWater(scene)
   const birds = createBirds(scene)
+  const terrain = getTerrain()
+
+  if (terrain.treeType === 'palm') {
+    // spawn palm trees near water
+  }
+
+  if (terrain.treeType === 'smooth') {
+    // remove trees or replace with logs
+  }
 
   return {
     golfBall,
@@ -37,5 +47,7 @@ export function createWorld(scene) {
     birds,
     water,
     waterTexture,
+    flowers,
+    palms 
   }
 }

@@ -5,6 +5,7 @@ import {
   hideLoseMessage
 } from '../ui/loseMessage'
 import { resetStrokes } from './gameSystem'
+import { getTerrain } from '../game/terrain/terrainSystem'
 
 let hasLost = false
 
@@ -14,27 +15,32 @@ function checkWaterCollision(
   velocity,
   scene
 ) {
+  const terrain = getTerrain()
+
+  if (!terrain.hasWater) {
+    return
+  }
 
   if (hasLost) return
-const withinX =
+  const withinX =
 
-  golfBall.position.x >
-  water.position.x - 3
+    golfBall.position.x >
+    water.position.x - 3
 
-  &&
+    &&
 
-  golfBall.position.x <
-  water.position.x + 3
+    golfBall.position.x <
+    water.position.x + 3
 
-const withinZ =
+  const withinZ =
 
-  golfBall.position.z >
-  water.position.z - 3
+    golfBall.position.z >
+    water.position.z - 3
 
-  &&
+    &&
 
-  golfBall.position.z <
-  water.position.z + 3
+    golfBall.position.z <
+    water.position.z + 3
 
   if (withinX && withinZ) {
 

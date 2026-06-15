@@ -9,6 +9,7 @@ const params = {
   spin: 0,
   direction: 0,
   ballType: 'normal',
+  terrain: 'grass',
   shoot: () => { },
   reset: () => { }
 }
@@ -33,6 +34,12 @@ gui.add(
     'bouncy'
   ]
 )
+
+gui.add(params, 'terrain', [
+  'grass',
+  'sand',
+  'smooth'
+])
 
 gui.add(params, 'shoot')
 

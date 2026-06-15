@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+
 import updatePhysics from '../physics/physicsSystem'
 import updateArrow from '../systems/arrowSystem'
 import { updateCamera, updateCameraMovement, cameraShake } from '../systems/cameraSystem'
@@ -17,6 +18,17 @@ import updatePowerBar from '../ui/powerBar'
 import updateWindIndicator from '../ui/windIndicator'
 import { BALL_TYPES } from '../config/ballTypes'
 
+// ✅ terrain controller (الجديد)
+import { updateTerrainVisuals } from './terrain/terrainController'
+
+// textures
+import {
+  groundMaterial,
+  grassTexture,
+  sandTexture,
+  woodTexture
+} from '../objects/ground'
+
 export function createSystems(deps) {
 
   const {
@@ -27,7 +39,9 @@ export function createSystems(deps) {
     scene,
     golfBall,
     hole,
+    palms,
     trees,
+    flowers,
     bunkers,
     water,
     waterTexture,
@@ -38,25 +52,35 @@ export function createSystems(deps) {
     flag,
   } = deps
 
-
-
   const cameraOffset = new THREE.Vector3()
   const powerState = { direction: 1 }
 
+  // ✅ memory للتيرين (حتى ما يعيد كل frame)
+  const previousTerrainRef = { current: params.terrain }
+
   function update(deltaTime, input) {
 
-    const ballData =
-      BALL_TYPES[
-      params.ballType
-      ]
+    const ballData = BALL_TYPES[params.ballType]
 
     updateCameraMovement(deltaTime, camera, controls, keys)
-
     updateAim(deltaTime, params, keys)
 
-    if (flag) {
-      updateFlag(flag, params.wind)
-    }
+    // =============================
+    // 🌍 TERRAIN SYSTEM (clean)
+    // =============================
+    updateTerrainVisuals({
+      params,
+      palms,
+      trees,
+      flowers,
+      bunkers,
+      water, 
+      groundMaterial,
+      grassTexture,
+      sandTexture,
+      woodTexture,
+      previousTerrainRef
+    })
 
     const wind = new THREE.Vector3(
       params.windX ?? params.wind ?? 0,
@@ -76,6 +100,8 @@ export function createSystems(deps) {
     checkTreeCollision(golfBall, velocity, trees)
     checkBoundaryCollision(golfBall, velocity)
     checkWaterCollision(golfBall, water, velocity, scene)
+
+    if (flag) updateFlag(flag, params.wind)
 
     if (arrowHelper) {
       updateArrow(arrowHelper, golfBall, params)
