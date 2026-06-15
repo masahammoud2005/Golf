@@ -1,3 +1,4 @@
+import * as THREE from 'three'
 import createSplash from '../effects/waterSplash'
 
 import {
@@ -46,13 +47,19 @@ function checkWaterCollision(
 
     hasLost = true
 
+    const splashPosition = new THREE.Vector3(
+      golfBall.position.x,
+      water.position.y + 0.05,
+      golfBall.position.z
+    )
+
     golfBall.position.y = -1
 
     velocity.set(0, 0, 0)
 
     createSplash(
       scene,
-      golfBall.position.clone()
+      splashPosition
     )
 
     showLoseMessage()
