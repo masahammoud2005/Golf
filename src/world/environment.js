@@ -6,9 +6,7 @@ function addEnvironment(scene) {
 
   const trees = addTrees(scene)
   const bunkers = addBunkers(scene)
-
-  const palms =
-    addPalmTrees(scene)
+  const palms = addPalmTrees(scene)
 
   return {
     trees,

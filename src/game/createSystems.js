@@ -7,8 +7,8 @@ import { checkHole } from '../systems/holeSystem'
 import resetGame from '../systems/resetSystem'
 import { shoot, velocity } from '../systems/launchSystem'
 import updateFlag from '../systems/flagSystem'
-import { checkTreeCollision, checkBoundaryCollision } from '../systems/collisionSystem'
-import checkWaterCollision from '../systems/waterSystem'
+import { checkTreeCollision, checkBoundaryCollision, checkLeavesInteraction } from '../systems/collisionSystem'
+import checkWaterCollision from '../systems/waterSystem' 
 import updateTrajectory from '../systems/trajectorySystem'
 import updateAim from '../systems/aimSystem'
 import updateBirds from '../systems/birdsSystem'
@@ -80,7 +80,7 @@ export function createSystems(deps) {
 
     switch (params.windDirection) {
       case 'North':
-        wind.set(0, 0, strength);  
+        wind.set(0, 0, strength);
         break;
       case 'South':
         wind.set(0, 0, -strength);
@@ -89,9 +89,16 @@ export function createSystems(deps) {
         wind.set(strength, 0, 0);
         break;
       case 'West':
-        wind.set(-strength, 0, 0); 
+        wind.set(-strength, 0, 0);
         break;
     }
+
+    checkTreeCollision(golfBall, velocity, trees)
+    checkBoundaryCollision(golfBall, velocity)
+
+    const isInsideLeaves = checkLeavesInteraction(golfBall, velocity, trees)
+
+    const isInsideWater = checkWaterCollision(golfBall, water, velocity, scene)
 
     updatePhysics(
       golfBall,
@@ -99,12 +106,9 @@ export function createSystems(deps) {
       wind,
       params.spin,
       bunkers,
-      ballData.mass
+      ballData.mass,
+      isInsideLeaves
     )
-
-    checkTreeCollision(golfBall, velocity, trees)
-    checkBoundaryCollision(golfBall, velocity)
-    checkWaterCollision(golfBall, water, velocity, scene)
 
     if (flag) {
       updateFlag(flag, params.windDirection, params.windStrength)
