@@ -67,7 +67,7 @@ export function createSystems(deps) {
       trees,
       flowers,
       bunkers,
-      water, 
+      water,
       groundMaterial,
       grassTexture,
       sandTexture,
@@ -75,11 +75,23 @@ export function createSystems(deps) {
       previousTerrainRef
     })
 
-    const wind = new THREE.Vector3(
-      params.windX ?? params.wind ?? 0,
-      0,
-      params.windZ ?? 0
-    )
+    const wind = new THREE.Vector3(0, 0, 0);
+    const strength = params.windStrength ?? 0;
+
+    switch (params.windDirection) {
+      case 'North':
+        wind.set(0, 0, strength);  
+        break;
+      case 'South':
+        wind.set(0, 0, -strength);
+        break;
+      case 'East':
+        wind.set(strength, 0, 0);
+        break;
+      case 'West':
+        wind.set(-strength, 0, 0); 
+        break;
+    }
 
     updatePhysics(
       golfBall,
@@ -94,7 +106,9 @@ export function createSystems(deps) {
     checkBoundaryCollision(golfBall, velocity)
     checkWaterCollision(golfBall, water, velocity, scene)
 
-    if (flag) updateFlag(flag, params.wind)
+    if (flag) {
+      updateFlag(flag, params.windDirection, params.windStrength)
+    }
 
     if (arrowHelper) {
       updateArrow(arrowHelper, golfBall, params)
@@ -140,7 +154,7 @@ export function createSystems(deps) {
     }
 
     updatePowerBar(params.power)
-    updateWindIndicator(params.wind)
+    updateWindIndicator(params.windDirection, params.windStrength);
   }
 
   return {

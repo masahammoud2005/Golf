@@ -36,13 +36,16 @@ Golf/
 │       ├── flower.png
 │       ├── golf_ball.jpg
 │       ├── grass.jpg
+│       ├── sand.jpg
 │       ├── sky_morning.jpg
 │       ├── sky_night.jpg
 │       ├── sky_noon.jpg
 │       ├── sky_sunset.jpg
-│       └── water.jpg
+│       ├── water.jpg
+│       └── wood.jpg
 └── src
     ├── config
+    │   ├── ballTypes.js
     │   ├── gameConfig.js
     │   ├── graphicsConfig.js
     │   └── physicsConfig.js
@@ -61,7 +64,11 @@ Golf/
     │   ├── createSystems.js
     │   ├── createWorld.js
     │   ├── initGame.js
-    │   └── state.js
+    │   ├── state.js
+    │   └── terrain
+    │       ├── terrainController.js
+    │       ├── terrainSystem.js
+    │       └── terrainTypes.js
     ├── main.js
     ├── objects
     │   ├── bat.js
@@ -72,6 +79,7 @@ Golf/
     │   ├── golfBall.js
     │   ├── ground.js
     │   ├── hole.js
+    │   ├── palmTree.js
     │   └── tree.js
     ├── physics
     │   ├── aeroForces.js
@@ -93,6 +101,7 @@ Golf/
     │   ├── holeSystem.js
     │   ├── inputSystem.js
     │   ├── launchSystem.js
+    │   ├── outOfBoundsSystem.js
     │   ├── powerSystem.js
     │   ├── resetSystem.js
     │   ├── soundSystem.js
@@ -111,5 +120,6 @@ Golf/
         ├── bunkers.js
         ├── environment.js
         ├── flowers.js
+        ├── palmTrees.js
         ├── trees.js
         └── water.js

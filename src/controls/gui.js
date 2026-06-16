@@ -8,17 +8,26 @@ const params = {
   wind: 0,
   spin: 0,
   direction: 0,
+  windStrength: 0,
+  windDirection: 'North',
   ballType: 'normal',
   terrain: 'grass',
   shoot: () => { },
   reset: () => { }
 }
 
+const windFolder = gui.addFolder('Wind Settings');
+
+windFolder.add(params, 'windDirection',
+  ['North', 'South', 'East', 'West']).name('Direction').onChange(() => {
+  });
+windFolder.add(params, 'windStrength', 0, 20, 0.5).name('Strength');
+
+windFolder.open();
+
 gui.add(params, 'power', 1, 100).listen()
 
 gui.add(params, 'angle', 0, 90).listen()
-
-gui.add(params, 'wind', -20, 20)
 
 gui.add(params, 'spin', 0, 8000)
 
