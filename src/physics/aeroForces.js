@@ -7,16 +7,13 @@ export function calculateAerodynamicForces(velocity, windVector, backspin) {
     const dragForce = new THREE.Vector3();
     const liftForce = new THREE.Vector3();
 
-  // 1. حساب السرعة النسبية بالنسبة للهواء
     const relativeVel = new THREE.Vector3().copy(velocity).sub(windVector);
     const relSpeed = relativeVel.length();
 
 if (relSpeed > 0) {
-    // 2. (Drag Force)
     const dragMagnitude = 0.5 * Cd * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
     dragForce.copy(relativeVel).normalize().multiplyScalar(-dragMagnitude);
 
-    // 3. (Lift Force - Magnus Effect)
     const Cl = Math.min(0.35, backspin * 0.0001);
     const liftMagnitude = 0.5 * Cl * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
 

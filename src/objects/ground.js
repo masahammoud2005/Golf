@@ -1,28 +1,44 @@
 import * as THREE from 'three'
 
-const textureLoader = new THREE.TextureLoader()
+const loader = new THREE.TextureLoader()
 
-const grassTexture =
-  textureLoader.load('/textures/grass.jpg')
+export const grassTexture =
+  loader.load('/textures/grass.jpg')
 
-  grassTexture.colorSpace = THREE.SRGBColorSpace
+export const sandTexture =
+  loader.load('/textures/sand.jpg')
+
+export const woodTexture =
+  loader.load('/textures/wood.jpg')
+
+grassTexture.colorSpace = THREE.SRGBColorSpace
 
 grassTexture.wrapS = THREE.RepeatWrapping
 grassTexture.wrapT = THREE.RepeatWrapping
-
 grassTexture.repeat.set(20, 20)
+
+sandTexture.wrapS = THREE.RepeatWrapping
+sandTexture.wrapT = THREE.RepeatWrapping
+sandTexture.repeat.set(20, 20)
+
+woodTexture.wrapS = THREE.RepeatWrapping
+woodTexture.wrapT = THREE.RepeatWrapping
+woodTexture.repeat.set(20, 20)
+
 grassTexture.anisotropy = 16
 
 const geometry = new THREE.PlaneGeometry(100, 100)
 
-const material = new THREE.MeshStandardMaterial({
-  map: grassTexture
-})
+export const groundMaterial =
+  new THREE.MeshStandardMaterial({
+    map: grassTexture
+  })
 
-const ground = new THREE.Mesh(
-  geometry,
-  material
-)
+const ground =
+  new THREE.Mesh(
+    geometry,
+    groundMaterial
+  )
 
 ground.rotation.x = -Math.PI / 2
 
