@@ -1,24 +1,18 @@
 export function updateBat(
-  batInstance,
+  bat,
   golfBall,
   params,
   trajectoryLine,
   arrowHelper
 ) {
+  if (!bat || !bat.mesh) return
 
-  if (!batInstance?.mesh) return
+  bat.mesh.visible = trajectoryLine.visible
+  arrowHelper.visible = trajectoryLine.visible
 
-  batInstance.mesh.position.copy(
-    golfBall.position
-  )
+  if (!bat.mesh.visible) return
 
-  batInstance.mesh.rotation.y =
-    -params.direction *
-    Math.PI / 180
+  const currentRotation = -params.direction * (Math.PI / 180)
 
-  batInstance.mesh.visible =
-    trajectoryLine.visible
-
-  arrowHelper.visible =
-    trajectoryLine.visible
+  bat.update(golfBall.position, currentRotation)
 }

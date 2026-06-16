@@ -9,6 +9,7 @@ import hole from '../objects/hole'
 import arrowHelper from '../objects/directionArrow'
 import { flagGroup, flag } from '../objects/flag'
 import createBirds from '../objects/birds'
+import Bat from '../objects/bat'
 import { getTerrain } from '../game/terrain/terrainSystem'
 
 export function createWorld(scene) {
@@ -19,6 +20,9 @@ export function createWorld(scene) {
     arrowHelper,
     flagGroup
   )
+
+  const batInstance = new Bat()
+  scene.add(batInstance.mesh)
 
   createBoundaries(scene)
   const flowers = addFlowers(scene)
@@ -48,6 +52,7 @@ export function createWorld(scene) {
     water,
     waterTexture,
     flowers,
-    palms 
+    palms,
+    bat: batInstance  
   }
 }

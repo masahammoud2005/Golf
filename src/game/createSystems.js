@@ -17,11 +17,8 @@ import { updateBat } from '../systems/batSystem'
 import updatePowerBar from '../ui/powerBar'
 import updateWindIndicator from '../ui/windIndicator'
 import { BALL_TYPES } from '../config/ballTypes'
-
-// ✅ terrain controller (الجديد)
 import { updateTerrainVisuals } from './terrain/terrainController'
 
-// textures
 import {
   groundMaterial,
   grassTexture,
@@ -47,7 +44,7 @@ export function createSystems(deps) {
     waterTexture,
     arrowHelper,
     trajectoryLine,
-    batInstance,
+    bat,
     birds = [],
     flag,
   } = deps
@@ -55,7 +52,6 @@ export function createSystems(deps) {
   const cameraOffset = new THREE.Vector3()
   const powerState = { direction: 1 }
 
-  // ✅ memory للتيرين (حتى ما يعيد كل frame)
   const previousTerrainRef = { current: params.terrain }
 
   function update(deltaTime, input) {
@@ -65,9 +61,6 @@ export function createSystems(deps) {
     updateCameraMovement(deltaTime, camera, controls, keys)
     updateAim(deltaTime, params, keys)
 
-    // =============================
-    // 🌍 TERRAIN SYSTEM (clean)
-    // =============================
     updateTerrainVisuals({
       params,
       palms,
@@ -136,9 +129,9 @@ export function createSystems(deps) {
       updateBirds(birds)
     }
 
-    if (batInstance) {
+    if (bat) {
       updateBat(
-        batInstance,
+        bat,
         golfBall,
         params,
         trajectoryLine,
