@@ -1,4 +1,5 @@
 import GUI from 'lil-gui'
+import { setTerrain } from '../game/terrain/terrainSystem'
 
 const gui = new GUI()
 
@@ -48,7 +49,9 @@ gui.add(params, 'terrain', [
   'grass',
   'sand',
   'smooth'
-])
+]).onChange((value) => {
+  setTerrain(value)
+})
 
 gui.add(params, 'shoot')
 

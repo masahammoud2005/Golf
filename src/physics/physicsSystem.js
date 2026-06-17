@@ -3,7 +3,6 @@ import { gameState } from '../game/state'
 import { PHYS_CONSTANTS } from './constants'
 import { calculateAerodynamicForces } from './aeroForces'
 import { handleGroundInteraction } from './groundInteractions'
-import { getTerrain } from '../game/terrain/terrainSystem'
 import { checkOutOfBounds } from '../systems/outOfBoundsSystem'
 
 const clock = new THREE.Clock();
