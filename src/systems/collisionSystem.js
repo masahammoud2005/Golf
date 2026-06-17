@@ -15,14 +15,35 @@ export function checkTreeCollision(golfBall, velocity, trees) {
     const dz = golfBall.position.z - tree.position.z
     const horizontalDistance = Math.sqrt(dx * dx + dz * dz)
 
-    if (horizontalDistance < 0.25 && golfBall.position.y < 1.6) {
+    if (horizontalDistance < 0.3 && golfBall.position.y < 1.6) {
       const normal = (new THREE.Vector3(dx, 0, dz)).normalize()
 
-      velocity.x = normal.x * 2.0
-      velocity.z = normal.z * 2.0
-      
-      golfBall.position.x = tree.position.x + normal.x * 0.26
-      golfBall.position.z = tree.position.z + normal.z * 0.26
+      velocity.x = normal.x * 3.0
+      velocity.z = normal.z * 3.0
+
+      golfBall.position.x = tree.position.x + normal.x * 0.5
+      golfBall.position.z = tree.position.z + normal.z * 0.5
+    }
+  })
+}
+
+export function checkPalmCollision(golfBall, velocity, palms) {
+  if (!palms) return
+
+  palms.forEach((palm) => {
+
+    const dx = golfBall.position.x - palm.position.x
+    const dz = golfBall.position.z - palm.position.z
+    const horizontalDistance = Math.sqrt(dx * dx + dz * dz)
+
+    if (horizontalDistance < 0.3 && golfBall.position.y < 7) {
+      const normal = (new THREE.Vector3(dx, 0, dz)).normalize()
+
+      velocity.x = normal.x * 3.0
+      velocity.z = normal.z * 3.0
+
+      golfBall.position.x = palm.position.x + normal.x * 0.5
+      golfBall.position.z = palm.position.z + normal.z * 0.5
     }
   })
 }
@@ -32,14 +53,14 @@ export function checkLeavesInteraction(golfBall, velocity, trees) {
 
   for (let i = 0; i < trees.length; i++) {
     const tree = trees[i]
-    
+
     const dx = golfBall.position.x - tree.position.x
     const dz = golfBall.position.z - tree.position.z
     const horizontalDistance = Math.sqrt(dx * dx + dz * dz)
     const ballY = golfBall.position.y
 
     if (ballY >= 1.6 && ballY <= 4.2) {
-      
+
       const heightFactor = (4.2 - ballY) / 2.6
       const maxLeafRadius = 1.4 * heightFactor
 
@@ -49,12 +70,12 @@ export function checkLeavesInteraction(golfBall, velocity, trees) {
         velocity.z *= 0.8
 
         if (velocity.y < 0) {
-          velocity.y = -0.5 
+          velocity.y = -0.5
         } else {
-          velocity.y *= 0.7 
+          velocity.y *= 0.7
         }
 
-        return true 
+        return true
       }
     }
   }
