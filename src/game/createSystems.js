@@ -7,7 +7,7 @@ import { checkHole } from '../systems/holeSystem'
 import resetGame from '../systems/resetSystem'
 import { shoot, velocity } from '../systems/launchSystem'
 import updateFlag from '../systems/flagSystem'
-import { checkTreeCollision, checkBoundaryCollision, checkLeavesInteraction } from '../systems/collisionSystem'
+import { checkTreeCollision, checkPalmCollision, checkBoundaryCollision, checkLeavesInteraction } from '../systems/collisionSystem'
 import checkWaterCollision from '../systems/waterSystem' 
 import updateTrajectory from '../systems/trajectorySystem'
 import updateAim from '../systems/aimSystem'
@@ -94,6 +94,7 @@ export function createSystems(deps) {
     }
 
     checkTreeCollision(golfBall, velocity, trees)
+    checkPalmCollision(golfBall, velocity, palms)
     checkBoundaryCollision(golfBall, velocity)
 
     const isInsideLeaves = checkLeavesInteraction(golfBall, velocity, trees)
