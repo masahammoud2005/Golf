@@ -15,4 +15,10 @@ export function updateBat(
   const currentRotation = -params.direction * (Math.PI / 180)
 
   bat.update(golfBall.position, currentRotation)
+
+  const elevationRotation = params.angle * (Math.PI / 180)
+
+  bat.mesh.rotation.order = 'YXZ'
+
+  bat.mesh.rotation.x = -elevationRotation
 }
