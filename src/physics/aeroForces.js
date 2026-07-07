@@ -11,9 +11,10 @@ export function calculateAerodynamicForces(velocity, windVector, backspin) {
     const relSpeed = relativeVel.length();
 
 if (relSpeed > 0) {
+// Drag force calculation
     const dragMagnitude = 0.5 * Cd * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
     dragForce.copy(relativeVel).normalize().multiplyScalar(-dragMagnitude);
-
+// Lift force calculation
     const Cl = Math.min(0.35, backspin * 0.0001);
     const liftMagnitude = 0.5 * Cl * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
 

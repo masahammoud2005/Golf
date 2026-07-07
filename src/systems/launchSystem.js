@@ -61,7 +61,4 @@ function shoot(params, mass = 1) {
   addStroke();
 }
 
-export {
-  velocity,
-  shoot
-}
+export { velocity , shoot }
