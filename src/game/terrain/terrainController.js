@@ -17,9 +17,7 @@ export function updateTerrainVisuals({
   const terrainType = params.terrain
   const terrain = getTerrain()
 
-  // =========================
-  // 🎨 Ground texture
-  // =========================
+  // Ground texture
   if (previousTerrainRef.current !== terrainType) {
     previousTerrainRef.current = terrainType
 
@@ -33,42 +31,29 @@ export function updateTerrainVisuals({
     groundMaterial.needsUpdate = true
   }
 
-  // =========================
-  // 🌳 HIDE EVERYTHING FIRST (IMPORTANT FIX)
-  // =========================
+  // HIDE EVERYTHING
   trees?.forEach(t => (t.visible = false))
   palms?.forEach(p => (p.visible = false))
   flowers?.forEach(f => (f.visible = false))
   bunkers?.forEach(b => (b.visible = false))
 
-  // =========================
-  // 🌿 GRASS MODE
-  // =========================
+  // GRASS MODE
   if (terrainType === 'grass') {
     trees?.forEach(t => (t.visible = true))
     flowers?.forEach(f => (f.visible = true))
     bunkers?.forEach(b => (b.visible = true))
   }
 
-  // =========================
-  // 🏖️ SAND MODE
-  // =========================
+  // SAND MODE
   if (terrainType === 'sand') {
     palms?.forEach(p => (p.visible = true))
     bunkers?.forEach(b => (b.visible = true))
   }
 
-  // =========================
-  // 🪵 SMOOTH MODE
-  // =========================
-  if (terrainType === 'smooth') {
-    // غالباً لا أشجار ولا زينة
-    // ممكن بس أرض نظيفة
-  }
+  // SMOOTH MODE
+  if (terrainType === 'smooth') {}
 
-  // =========================
-  // 🌊 WATER
-  // =========================
+  // WATER
   if (water) {
   const shouldShowWater =
     terrainType !== 'smooth' && terrain.hasWater

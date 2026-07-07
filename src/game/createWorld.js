@@ -32,14 +32,6 @@ export function createWorld(scene) {
   const birds = createBirds(scene)
   const terrain = getTerrain()
 
-  if (terrain.treeType === 'palm') {
-    // spawn palm trees near water
-  }
-
-  if (terrain.treeType === 'smooth') {
-    // remove trees or replace with logs
-  }
-
   return {
     golfBall,
     hole,
