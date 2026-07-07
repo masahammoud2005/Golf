@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { gameState } from '../game/state';
 import { BALL_TYPES } from '../config/ballTypes';
-import { PHYS_CONSTANTS, BALL_AREA } from '../physics/constants';
+import { PHYS_CONSTANTS } from '../physics/constants';
+import { calculateAerodynamicForces } from '../physics/aeroForces';
 
-const Cd = 0.25;
 const BAT_MASS = 0.5;
 const DT = 0.05; // Time step for simulation
 
@@ -22,9 +22,7 @@ function updateTrajectory(line, params, golfBall) {
 
   const direction = params.direction * (Math.PI / 180);
   const launchAngle = params.angle * (Math.PI / 180);
-  const v0 =
-    params.power *
-    ((1 + ballData.cor) / (1 + massRatio));
+  const v0 = params.power *((1 + ballData.cor) / (1 + massRatio));
 
   const horizontalVelocity = v0 * Math.cos(launchAngle);
 
@@ -37,7 +35,6 @@ function updateTrajectory(line, params, golfBall) {
 
   const windVector = new THREE.Vector3(params.windX || params.wind || 0, 0, params.windZ || 0);
   const backspin = params.spin || 0;
-  const Cl = Math.min(0.35, (backspin * 0.0001));
 
   for (let i = 0; i < 60; i++) {
 
@@ -51,16 +48,9 @@ function updateTrajectory(line, params, golfBall) {
     const liftForce = new THREE.Vector3(0, 0, 0);
 
     if (relSpeed > 0.1) {
-      const dragMagnitude = 0.5 * Cd * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
-      dragForce.copy(relativeVel).normalize().multiplyScalar(-dragMagnitude);
-
-      const liftMagnitude = 0.5 * Cl * PHYS_CONSTANTS.RHO * BALL_AREA * relSpeed * relSpeed;
-      const headingHorizontal = new THREE.Vector3(relativeVel.x, 0, relativeVel.z).normalize();
-      liftForce.set(-headingHorizontal.z, 0, headingHorizontal.x)
-        .cross(relativeVel)
-        .normalize()
-        .multiplyScalar(liftMagnitude);
-      if (liftForce.y < 0) liftForce.y *= -1;
+      const forces = calculateAerodynamicForces(vSim, windVector, backspin);
+      dragForce.copy(forces.dragForce);
+      liftForce.copy(forces.liftForce);
     }
 
     const totalAcc = new THREE.Vector3(0, -PHYS_CONSTANTS.g, 0);
