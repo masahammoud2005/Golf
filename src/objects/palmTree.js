@@ -28,7 +28,7 @@ export function addPalmTrees(scene) {
 
     trunk.castShadow = true
 
-    // 🌴 create leaves group
+    // create leaves group
     const leavesGroup = new THREE.Group()
 
     const leafCount = 6

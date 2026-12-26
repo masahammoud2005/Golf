@@ -43,7 +43,6 @@ export function handleGroundInteraction(golfBall, velocity, bunkers, dt, gameSta
             velocity.set(0, 0, 0);
             gameState.isMoving = false;
         }
-        console.log(getTerrain())
     }
 }
 

@@ -62,7 +62,6 @@ function initializeInput(
     if (key === ',') decreasing = false; 
 
     if (e.code === 'Space') {
-      charging = false;
       shootFn(params);
       cameraShakeFn(camera);
     }
